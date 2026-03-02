@@ -1,0 +1,36 @@
+name: CI - tests must pass
+
+on:
+
+  pull_request:
+    branches: 
+      - master
+
+  workflow_dispatch:
+
+jobs:
+
+  tests:
+    name: Tests (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20,22,24]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup node.js
+        uses: action/setup-node@v6
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: install dependencies
+        run: npm ci
+
+      - name: run tests
+        run: npm test
